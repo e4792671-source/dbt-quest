@@ -1,9 +1,8 @@
-const MODULES = [
-  { id: "mindfulness", label: "Mindfulness", color: "var(--mind-teal)", unlocked: true },
-  { id: "distress", label: "Distress Tolerance", color: "var(--distress-orange)", unlocked: true },
-  { id: "emotion", label: "Emotion Regulation", color: "var(--emotion-violet)", unlocked: false },
-  { id: "interpersonal", label: "Interpersonal Effectiveness", color: "var(--interpersonal-green)", unlocked: false },
-];
+import Link from "next/link";
+import { MODULES, CAPSTONE } from "@/lib/curriculum";
+
+// Placeholder unlock state until real progress tracking is wired up.
+const UNLOCKED_MODULE_IDS = new Set(["distress-tolerance", "mindfulness"]);
 
 export default function Home() {
   return (
@@ -33,30 +32,48 @@ export default function Home() {
         </div>
       </div>
 
-      {/* overworld map placeholder */}
+      {/* skill tree map */}
       <div className="panel w-full max-w-md p-5">
         <h2 className="font-heading text-lg text-[var(--ink)] mb-4">
           Skill Trees
         </h2>
         <div className="grid grid-cols-2 gap-3">
-          {MODULES.map((m) => (
-            <button
-              key={m.id}
-              className={`btn-game node-card p-4 text-left ${!m.unlocked ? "node-locked" : ""}`}
-            >
+          {MODULES.map((m) => {
+            const unlocked = UNLOCKED_MODULE_IDS.has(m.id);
+            const tile = (
               <div
-                className="w-8 h-8 mb-3 rounded-full"
-                style={{
-                  background: m.unlocked
-                    ? `radial-gradient(circle at 30% 30%, white, ${m.color})`
-                    : "var(--ink-dim)",
-                }}
-              />
-              <div className="text-sm font-semibold leading-tight">
-                {m.unlocked ? m.label : "Locked"}
+                className={`btn-game node-card p-4 h-full text-left ${!unlocked ? "node-locked" : ""}`}
+              >
+                <div
+                  className="w-8 h-8 mb-3 rounded-full"
+                  style={{
+                    background: unlocked
+                      ? `radial-gradient(circle at 30% 30%, white, ${m.color})`
+                      : "var(--ink-dim)",
+                  }}
+                />
+                <div className="text-sm font-semibold leading-tight">
+                  {unlocked ? m.title : "Locked"}
+                </div>
               </div>
-            </button>
-          ))}
+            );
+            return unlocked ? (
+              <Link key={m.id} href={`/skills/${m.id}`}>
+                {tile}
+              </Link>
+            ) : (
+              <div key={m.id}>{tile}</div>
+            );
+          })}
+        </div>
+
+        {/* capstone, unlocked once the four core trees have progress */}
+        <div className="mt-3">
+          <div className="btn-game node-card p-4 node-locked">
+            <div className="text-sm font-semibold leading-tight">
+              🏆 {CAPSTONE.title} — unlocks after all four trees
+            </div>
+          </div>
         </div>
       </div>
 
