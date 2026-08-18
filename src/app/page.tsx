@@ -10,6 +10,12 @@ const TOOLS = [
     sub: "Log the good and the capable",
   },
   {
+    href: "/plan",
+    emoji: "📅",
+    title: "What's coming up",
+    sub: "Commitments and reminders",
+  },
+  {
     href: "/tools/dear-man",
     emoji: "💬",
     title: "Say it properly",
@@ -41,6 +47,22 @@ export default function Home() {
           practice real skills. level up for real.
         </p>
       </div>
+
+      {/* commitments first — missing one is the cycle this app interrupts */}
+      <Link
+        href="/plan"
+        className="btn-game w-full max-w-md p-5 text-left border-l-4 border-l-[var(--xp-gold)]"
+      >
+        <div className="flex items-center gap-3">
+          <span className="text-2xl">📅</span>
+          <div className="min-w-0">
+            <div className="font-heading font-bold">What&apos;s coming up</div>
+            <div className="text-sm text-[var(--ink-dim)]">
+              Your commitments, reminders, and tokens
+            </div>
+          </div>
+        </div>
+      </Link>
 
       {/* today's rep — the reason to open the app on an ordinary day */}
       <DailyQuest />
