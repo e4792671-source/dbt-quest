@@ -4,15 +4,17 @@ import Link from "next/link";
 import { useState } from "react";
 import { AVATARS, useProfile } from "@/lib/useProfile";
 import {
+  activeDates,
   levelProgress,
   rankTitle,
   streakFromDates,
   xpForLevel,
 } from "@/lib/progress";
 import { allQuestionIds } from "@/lib/curriculum";
+import { BADGES } from "@/lib/badges";
 
 export default function ProfilePage() {
-  const { profile, ready, setHandle, setAvatar, reset } = useProfile();
+  const { profile, ready, setHandle, setAvatar, reset, exportJson } = useProfile();
   const [draft, setDraft] = useState<string | null>(null);
   const [confirmingReset, setConfirmingReset] = useState(false);
 
@@ -25,8 +27,9 @@ export default function ProfilePage() {
   }
 
   const prog = levelProgress(profile.xp);
-  const streak = streakFromDates(profile.diary.map((d) => d.date));
+  const { streak } = streakFromDates(activeDates(profile));
   const totalQuestions = allQuestionIds().length;
+  const earnedBadges = BADGES.filter((b) => b.earned(profile));
   const handleValue = draft ?? profile.handle;
 
   return (
@@ -124,16 +127,60 @@ export default function ProfilePage() {
             label="Questions answered"
             value={`${profile.answered.length} / ${totalQuestions}`}
           />
+          <Stat label="Daily quests done" value={String(profile.questDays.length)} />
           <Stat label="Diary entries" value={String(profile.diary.length)} />
+          <Stat label="Good things logged" value={String(profile.positives.length)} />
         </dl>
       </div>
+
+      {/* badges */}
+      <Link href="/badges" className="panel w-full max-w-md p-6 block">
+        <div className="flex items-center justify-between">
+          <h2 className="font-heading text-lg font-bold">Badges</h2>
+          <span className="text-sm text-[var(--ink-dim)]">
+            {earnedBadges.length} / {BADGES.length} →
+          </span>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {earnedBadges.length === 0 ? (
+            <p className="text-sm text-[var(--ink-dim)]">
+              None yet — they arrive on their own as you use the app.
+            </p>
+          ) : (
+            earnedBadges.map((b) => (
+              <span key={b.id} className="text-2xl" title={b.name}>
+                {b.emoji}
+              </span>
+            ))
+          )}
+        </div>
+      </Link>
 
       {/* danger zone */}
       <div className="panel w-full max-w-md p-6">
         <h2 className="font-heading text-lg font-bold mb-1">Your data</h2>
         <p className="text-sm text-[var(--ink-dim)]">
-          Everything is stored only in this browser. Clearing it is permanent and
-          cannot be undone.
+          Everything is stored only in this browser — nothing is sent anywhere.
+          Save a copy if you&apos;d like to keep it, or take it to a therapist.
+        </p>
+
+        <button
+          onClick={() => {
+            const blob = new Blob([exportJson()], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `dbt-quest-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+          }}
+          className="btn-game font-heading mt-4 px-5 py-3 w-full"
+        >
+          ⬇ Download my data
+        </button>
+
+        <p className="text-sm text-[var(--ink-dim)] mt-5">
+          Clearing is permanent and cannot be undone.
         </p>
         {!confirmingReset ? (
           <button

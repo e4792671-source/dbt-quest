@@ -2,7 +2,12 @@
 
 import Link from "next/link";
 import { useProfile } from "@/lib/useProfile";
-import { levelProgress, rankTitle, streakFromDates } from "@/lib/progress";
+import {
+  activeDates,
+  levelProgress,
+  rankTitle,
+  streakFromDates,
+} from "@/lib/progress";
 
 export default function ProfileBar() {
   const { profile, ready } = useProfile();
@@ -13,7 +18,7 @@ export default function ProfileBar() {
   }
 
   const prog = levelProgress(profile.xp);
-  const streak = streakFromDates(profile.diary.map((d) => d.date));
+  const { streak } = streakFromDates(activeDates(profile));
   const named = profile.handle.length > 0;
 
   return (
@@ -26,7 +31,7 @@ export default function ProfileBar() {
               <span className="font-heading font-bold truncate group-hover:text-[var(--xp-gold)] transition-colors">
                 {named ? profile.handle : "Set your handle"}
               </span>
-              <span className="text-xs text-[var(--ink-dim)] shrink-0">
+              <span className="text-xs text-[var(--ink-dim)] shrink-0 hidden sm:inline">
                 {rankTitle(prog.level)}
               </span>
             </span>
@@ -39,7 +44,7 @@ export default function ProfileBar() {
           </span>
         </Link>
 
-        <div className="flex-1 min-w-[60px]">
+        <div className="flex-1 min-w-[40px]">
           <div className="xp-bar-track !h-2.5">
             <div className="xp-bar-fill" style={{ width: `${prog.pct}%` }} />
           </div>
@@ -52,6 +57,16 @@ export default function ProfileBar() {
           <span className={streak > 0 ? "" : "opacity-40"}>🔥</span>{" "}
           <span className="text-[var(--xp-gold)]">{streak}</span>
         </div>
+
+        {/* Always reachable, never the loudest thing on the page. */}
+        <Link
+          href="/crisis"
+          aria-label="Get help now"
+          title="Get help now"
+          className="shrink-0 w-9 h-9 rounded-full border border-white/10 flex items-center justify-center text-[var(--ink-dim)] hover:text-[var(--crisis-red)] hover:border-[var(--crisis-red)] transition-colors"
+        >
+          <span aria-hidden>♡</span>
+        </Link>
       </div>
     </header>
   );

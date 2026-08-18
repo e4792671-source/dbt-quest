@@ -1,9 +1,37 @@
 import Link from "next/link";
 import SkillTreeMap from "@/components/SkillTreeMap";
+import DailyQuest from "@/components/DailyQuest";
+
+const TOOLS = [
+  {
+    href: "/life",
+    emoji: "☀️",
+    title: "Building a life",
+    sub: "Log the good and the capable",
+  },
+  {
+    href: "/tools/dear-man",
+    emoji: "💬",
+    title: "Say it properly",
+    sub: "Build a script for a real conversation",
+  },
+  {
+    href: "/diary",
+    emoji: "📔",
+    title: "Diary card",
+    sub: "How today went, and what helped",
+  },
+  {
+    href: "/deck",
+    emoji: "🃏",
+    title: "Coping deck",
+    sub: "Cards you've earned",
+  },
+];
 
 export default function Home() {
   return (
-    <main className="flex-1 flex flex-col items-center justify-center gap-6 px-4 py-10">
+    <main className="flex-1 flex flex-col items-center gap-6 px-4 py-10">
       {/* title */}
       <div className="text-center">
         <h1 className="font-heading text-4xl sm:text-5xl font-extrabold text-[var(--xp-gold)] drop-shadow-[0_4px_16px_rgba(255,200,87,0.35)]">
@@ -14,31 +42,32 @@ export default function Home() {
         </p>
       </div>
 
+      {/* today's rep — the reason to open the app on an ordinary day */}
+      <DailyQuest />
+
       <SkillTreeMap />
 
-      {/* primary actions */}
-      <div className="flex flex-col gap-3 w-full max-w-md">
-        <Link
-          href="/diary"
-          className="btn-primary font-heading py-4 text-center text-base"
-        >
-          ▶ Today&apos;s Diary Card
-        </Link>
-        <Link
-          href="/deck"
-          className="btn-game font-heading py-4 text-center text-base"
-        >
-          🃏 Coping Deck
-        </Link>
+      {/* tools */}
+      <div className="w-full max-w-md grid grid-cols-2 gap-3">
+        {TOOLS.map((t) => (
+          <Link key={t.href} href={t.href} className="btn-game p-4 text-left">
+            <div className="text-xl mb-2">{t.emoji}</div>
+            <div className="font-heading text-sm font-bold leading-tight">
+              {t.title}
+            </div>
+            <div className="text-xs text-[var(--ink-dim)] mt-1 leading-snug">
+              {t.sub}
+            </div>
+          </Link>
+        ))}
       </div>
 
-      {/* crisis link, always visible, never hidden behind a menu */}
-      <a
-        href="/crisis"
-        className="mt-1 text-sm text-[var(--crisis-red)] underline underline-offset-4"
+      <Link
+        href="/badges"
+        className="btn-game font-heading px-6 py-3 text-sm w-full max-w-md text-center"
       >
-        Need help right now? Tap here.
-      </a>
+        🏅 Badges
+      </Link>
     </main>
   );
 }

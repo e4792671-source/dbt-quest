@@ -43,13 +43,6 @@ export default async function ChapterPage(
           Quest Home
         </Link>
       </div>
-
-      <a
-        href="/crisis"
-        className="text-sm text-[var(--crisis-red)] underline underline-offset-4"
-      >
-        Need help right now? Tap here.
-      </a>
     </main>
   );
 }

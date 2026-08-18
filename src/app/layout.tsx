@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Baloo_2, Nunito } from "next/font/google";
 import ProfileBar from "@/components/ProfileBar";
+import ServiceWorker from "@/components/ServiceWorker";
+import BadgeWatcher from "@/components/BadgeWatcher";
 import { ProfileProvider } from "@/lib/useProfile";
 import "./globals.css";
 
@@ -39,7 +41,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ProfileProvider>
           <ProfileBar />
           {children}
+          <BadgeWatcher />
         </ProfileProvider>
+        <ServiceWorker />
       </body>
     </html>
   );

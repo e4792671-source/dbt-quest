@@ -4,14 +4,18 @@ import Link from "next/link";
 import { MODULES, CAPSTONE } from "@/lib/curriculum";
 import { useProfile } from "@/lib/useProfile";
 import { answersToUnlock, isUnlocked } from "@/lib/unlocks";
-import { levelProgress, streakFromDates } from "@/lib/progress";
+import { activeDates, levelProgress, streakFromDates } from "@/lib/progress";
+import { dueForReview } from "@/lib/review";
 
 export default function SkillTreeMap() {
   const { profile, ready } = useProfile();
 
   const answeredCount = profile.answered.length;
   const prog = levelProgress(profile.xp);
-  const streak = streakFromDates(profile.diary.map((d) => d.date));
+  const { streak, usedGrace } = streakFromDates(activeDates(profile));
+  const dueCount = ready
+    ? dueForReview(profile.answered, profile.reviewed).length
+    : 0;
 
   return (
     <>
@@ -39,7 +43,28 @@ export default function SkillTreeMap() {
             🔥 {ready ? streak : 0} {streak === 1 ? "day" : "days"}
           </span>
         </div>
+        {usedGrace && (
+          <p className="mt-1 text-xs text-[var(--ink-dim)]">
+            A missed day was forgiven — your streak is safe.
+          </p>
+        )}
       </div>
+
+      {/* review, only when something is actually due */}
+      {ready && dueCount > 0 && (
+        <Link href="/review" className="btn-game w-full max-w-md p-4 text-left">
+          <div className="flex items-center gap-3">
+            <span className="text-2xl">🧠</span>
+            <div className="min-w-0">
+              <div className="font-heading font-bold">Review is ready</div>
+              <div className="text-sm text-[var(--ink-dim)]">
+                {dueCount} thing{dueCount === 1 ? "" : "s"} you learned a while
+                back
+              </div>
+            </div>
+          </div>
+        </Link>
+      )}
 
       {/* skill trees */}
       <div className="panel w-full max-w-md p-5">

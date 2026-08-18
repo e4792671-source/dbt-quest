@@ -122,3 +122,27 @@ body {
   filter: grayscale(1) brightness(0.6);
   opacity: 0.7;
 }
+
+/* Visible keyboard focus — the buttons are custom, so the default ring
+   would otherwise be lost against the dark panels. */
+:focus-visible {
+  outline: 3px solid var(--xp-gold);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+/* Respect the OS setting. Motion here is decorative; nothing depends on it. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .btn-game:hover,
+  .btn-primary:hover {
+    transform: none;
+  }
+}

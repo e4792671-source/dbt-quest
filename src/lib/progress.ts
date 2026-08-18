@@ -8,6 +8,15 @@ export const XP_PER_CORRECT = 15;
  */
 export const XP_PER_CORRECT_RETRY = 5;
 export const XP_PER_DIARY = 20;
+/** Daily practice quest — a real-life rep, so it pays more than a question. */
+export const XP_PER_QUEST = 25;
+/** Logging something good or something that made you feel capable. */
+export const XP_PER_POSITIVE = 8;
+/** Spaced review of something you already learned. Renewable, so modest. */
+export const XP_PER_REVIEW = 6;
+/** Writing a full DEAR MAN script for a real conversation. */
+export const XP_PER_DEARMAN = 30;
+
 export const MAX_LEVEL = 50;
 
 /**
@@ -15,8 +24,8 @@ export const MAX_LEVEL = 50;
  * Quadratic curve, so levels get steadily much harder:
  *   Lv2 = 50    Lv3 = 200    Lv5 = 800
  *   Lv10 = 4,050    Lv20 = 18,050    Lv30 = 42,050
- * At 15 XP per correct answer that's ~4 correct answers for Lv2
- * but ~270 for Lv10 — climbing is meant to be a long haul.
+ * Questions alone can't carry you far — the daily loop (quest + diary +
+ * positives ≈ 60–70 XP/day) is what actually moves the bar over time.
  */
 export function xpForLevel(level: number): number {
   if (level <= 1) return 0;
@@ -80,36 +89,79 @@ export function rankTitle(level: number): string {
   return "Newcomer";
 }
 
+export function todayKey(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function dayKey(d: Date): string {
+  return d.toISOString().slice(0, 10);
+}
+
+export function daysAgo(isoDate: string): number {
+  const then = new Date(`${isoDate}T00:00:00`);
+  const now = new Date(`${todayKey()}T00:00:00`);
+  return Math.round((now.getTime() - then.getTime()) / 86_400_000);
+}
+
 /**
- * Streak = consecutive days with a diary entry, counting back from today.
- * Yesterday still counts as "alive" so the streak doesn't die mid-day.
- * Missing days never subtract XP — progress is only ever added.
+ * Streak = consecutive days with activity, counting back from today, with ONE
+ * forgiven gap per streak.
+ *
+ * The grace day is deliberate. This audience is exactly the wrong audience for
+ * loss-aversion mechanics — losing a month-long streak to one bad night is the
+ * kind of punishment that makes people quit the tool they need. Missing a day
+ * never subtracts XP and never wipes progress.
  */
-export function streakFromDates(isoDates: string[]): number {
-  if (isoDates.length === 0) return 0;
+export function streakFromDates(isoDates: string[]): {
+  streak: number;
+  usedGrace: boolean;
+} {
+  if (isoDates.length === 0) return { streak: 0, usedGrace: false };
   const days = new Set(isoDates);
 
   const today = new Date();
-  const key = (d: Date) => d.toISOString().slice(0, 10);
-
   const yesterday = new Date(today);
   yesterday.setDate(yesterday.getDate() - 1);
 
-  // Anchor on today if logged, else yesterday, else the streak is broken.
+  // Anchor on today if logged, else yesterday, else the streak has ended.
   let cursor: Date;
-  if (days.has(key(today))) cursor = today;
-  else if (days.has(key(yesterday))) cursor = yesterday;
-  else return 0;
+  if (days.has(dayKey(today))) cursor = today;
+  else if (days.has(dayKey(yesterday))) cursor = yesterday;
+  else return { streak: 0, usedGrace: false };
 
   let streak = 0;
-  while (days.has(key(cursor))) {
-    streak++;
+  let graceLeft = 1;
+  let usedGrace = false;
+
+  for (;;) {
+    if (days.has(dayKey(cursor))) {
+      streak++;
+    } else if (graceLeft > 0) {
+      // Only spend grace if the streak actually continues past the gap.
+      const probe = new Date(cursor);
+      probe.setDate(probe.getDate() - 1);
+      if (!days.has(dayKey(probe))) break;
+      graceLeft--;
+      usedGrace = true;
+    } else {
+      break;
+    }
     cursor = new Date(cursor);
     cursor.setDate(cursor.getDate() - 1);
   }
-  return streak;
+
+  return { streak, usedGrace };
 }
 
-export function todayKey(): string {
-  return new Date().toISOString().slice(0, 10);
+/** Every date on which anything at all was done — drives the streak. */
+export function activeDates(p: {
+  diary: { date: string }[];
+  questDays: string[];
+  positives: { date: string }[];
+}): string[] {
+  return [
+    ...p.diary.map((d) => d.date),
+    ...p.questDays,
+    ...p.positives.map((x) => x.date),
+  ];
 }

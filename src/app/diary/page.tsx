@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useProfile } from "@/lib/useProfile";
 import { XP_PER_DIARY, todayKey } from "@/lib/progress";
 import { mentionsCrisis } from "@/lib/safety";
+import DiaryHistory from "@/components/DiaryHistory";
 
 const MOODS = [
   { value: 1, emoji: "😞", label: "Rough" },
@@ -18,6 +19,7 @@ export default function DiaryPage() {
   const { profile, ready, saveDiary } = useProfile();
   const [mood, setMood] = useState(3);
   const [skillsUsed, setSkillsUsed] = useState("");
+  const [urge, setUrge] = useState(0);
   const [note, setNote] = useState("");
   const [saved, setSaved] = useState<number | null>(null);
 
@@ -100,6 +102,29 @@ export default function DiaryPage() {
           className="mt-2 w-full rounded-2xl bg-black/30 border border-white/10 px-4 py-3 outline-none focus:border-[var(--xp-gold)] transition-colors"
         />
 
+        <div className="mt-6 flex items-center justify-between">
+          <label className="text-sm text-[var(--ink-dim)]" htmlFor="urge">
+            Strongest urge to act on something today
+          </label>
+          <span className="font-heading text-sm text-[var(--xp-gold)] tabular-nums">
+            {urge}/5
+          </span>
+        </div>
+        <input
+          id="urge"
+          type="range"
+          min={0}
+          max={5}
+          step={1}
+          value={urge}
+          onChange={(e) => setUrge(Number(e.target.value))}
+          className="mt-2 w-full accent-[var(--xp-gold)]"
+        />
+        <div className="flex justify-between text-xs text-[var(--ink-dim)]">
+          <span>none</span>
+          <span>overwhelming</span>
+        </div>
+
         <label className="block mt-5 text-sm text-[var(--ink-dim)]" htmlFor="note">
           Anything worth noting? (optional)
         </label>
@@ -138,23 +163,18 @@ export default function DiaryPage() {
         )}
 
         <button
-          onClick={() => setSaved(saveDiary({ mood, skillsUsed, note }))}
+          onClick={() => setSaved(saveDiary({ mood, skillsUsed, note, urge }))}
           className="btn-primary font-heading w-full mt-6 py-4"
         >
           Save today&apos;s card
         </button>
       </div>
 
+      <DiaryHistory />
+
       <Link href="/" className="btn-game font-heading px-6 py-3">
         ← Back to Quest
       </Link>
-
-      <a
-        href="/crisis"
-        className="text-sm text-[var(--crisis-red)] underline underline-offset-4"
-      >
-        Need help right now? Tap here.
-      </a>
     </main>
   );
 }
