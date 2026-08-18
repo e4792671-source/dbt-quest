@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useProfile } from "@/lib/useProfile";
 import { XP_PER_DIARY, todayKey } from "@/lib/progress";
+import { mentionsCrisis } from "@/lib/safety";
 
 const MOODS = [
   { value: 1, emoji: "😞", label: "Rough" },
@@ -110,6 +111,31 @@ export default function DiaryPage() {
           placeholder="Only you can see this."
           className="mt-2 w-full rounded-2xl bg-black/30 border border-white/10 px-4 py-3 outline-none focus:border-[var(--xp-gold)] transition-colors resize-y"
         />
+
+        {/* Surfaces support without blocking, judging, or nagging. */}
+        {mentionsCrisis(`${note} ${skillsUsed}`) && (
+          <div
+            className="mt-4 rounded-2xl p-4 border"
+            style={{
+              borderColor: "var(--crisis-red)",
+              background: "rgba(255,107,129,0.1)",
+            }}
+          >
+            <div className="font-heading font-bold text-[var(--crisis-red)] mb-1">
+              That sounds really heavy
+            </div>
+            <p className="text-sm text-[var(--ink)]">
+              You can still save this — nothing here is going anywhere. But if
+              things are that bad right now, please talk to someone tonight.
+            </p>
+            <a
+              href="/crisis"
+              className="btn-game font-heading inline-block mt-3 px-5 py-2.5 text-sm"
+            >
+              See who you can talk to →
+            </a>
+          </div>
+        )}
 
         <button
           onClick={() => setSaved(saveDiary({ mood, skillsUsed, note }))}

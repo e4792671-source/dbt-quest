@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getModule } from "@/lib/curriculum";
+import { getLesson } from "@/lib/lessons";
 import LockGate from "@/components/LockGate";
-import Quiz from "@/components/Quiz";
+import ChapterContent from "@/components/ChapterContent";
 
 export default async function ChapterPage(
   props: PageProps<"/skills/[moduleId]/[chapterId]">,
@@ -27,7 +28,11 @@ export default async function ChapterPage(
       </div>
 
       <LockGate moduleId={mod.id} moduleTitle={mod.title}>
-        <Quiz questions={chapter.questions} accent={mod.color} />
+        <ChapterContent
+          lesson={getLesson(mod.id, chapter.id)}
+          questions={chapter.questions}
+          accent={mod.color}
+        />
       </LockGate>
 
       <div className="flex gap-3">

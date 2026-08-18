@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Baloo_2, Nunito } from "next/font/google";
 import ProfileBar from "@/components/ProfileBar";
 import { ProfileProvider } from "@/lib/useProfile";
@@ -18,7 +18,15 @@ const nunito = Nunito({
 
 export const metadata: Metadata = {
   title: "DBT Quest",
-  description: "A gamified DBT skills trainer.",
+  description: "Practice real DBT skills. Level up for real.",
+  appleWebApp: { capable: true, title: "DBT Quest", statusBarStyle: "black-translucent" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#171225",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

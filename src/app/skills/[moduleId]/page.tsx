@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getModule } from "@/lib/curriculum";
 import LockGate from "@/components/LockGate";
+import ChapterList from "@/components/ChapterList";
 
 export default async function ModulePage(
   props: PageProps<"/skills/[moduleId]">,
@@ -24,27 +25,7 @@ export default async function ModulePage(
       </div>
 
       <LockGate moduleId={mod.id} moduleTitle={mod.title}>
-        <div className="panel w-full max-w-md p-5">
-          <h2 className="font-heading text-lg text-[var(--ink)] mb-4">Chapters</h2>
-          <div className="flex flex-col gap-3">
-            {mod.chapters.map((c, i) => (
-              <Link key={c.id} href={`/skills/${mod.id}/${c.id}`} className="btn-game p-4">
-                <div className="flex items-center gap-3">
-                  <div className="font-heading text-sm text-[var(--xp-gold)] w-6">
-                    {i + 1}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="font-semibold">{c.title}</div>
-                    <div className="text-sm text-[var(--ink-dim)]">{c.blurb}</div>
-                  </div>
-                  <div className="ml-auto text-xs text-[var(--ink-dim)] shrink-0">
-                    {c.questions.length} Q
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
+        <ChapterList mod={mod} />
       </LockGate>
 
       <Link href="/" className="btn-game font-heading px-6 py-3 inline-block">
