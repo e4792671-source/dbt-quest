@@ -1,0 +1,134 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { useProfile } from "@/lib/useProfile";
+import { XP_PER_DIARY, todayKey } from "@/lib/progress";
+
+const MOODS = [
+  { value: 1, emoji: "😞", label: "Rough" },
+  { value: 2, emoji: "😕", label: "Low" },
+  { value: 3, emoji: "😐", label: "Okay" },
+  { value: 4, emoji: "🙂", label: "Good" },
+  { value: 5, emoji: "😄", label: "Great" },
+];
+
+export default function DiaryPage() {
+  const { profile, ready, saveDiary } = useProfile();
+  const [mood, setMood] = useState(3);
+  const [skillsUsed, setSkillsUsed] = useState("");
+  const [note, setNote] = useState("");
+  const [saved, setSaved] = useState<number | null>(null);
+
+  if (!ready) {
+    return (
+      <main className="flex-1 px-4 py-10 text-center text-[var(--ink-dim)]">
+        Loading…
+      </main>
+    );
+  }
+
+  const alreadyToday = profile.diary.some((d) => d.date === todayKey());
+
+  if (saved !== null) {
+    return (
+      <main className="flex-1 flex flex-col items-center justify-center gap-6 px-4 py-10 text-center">
+        <div className="text-5xl">📔</div>
+        <h1 className="font-heading text-2xl font-bold">Diary card saved</h1>
+        <p className="text-[var(--ink-dim)] max-w-sm">
+          {saved > 0
+            ? `+${saved} XP. That's today logged — showing up is the whole skill.`
+            : "Today was already logged, so no extra XP — but updating it still counts."}
+        </p>
+        <div className="flex gap-3">
+          <Link href="/" className="btn-primary font-heading px-6 py-3">
+            Back to Quest
+          </Link>
+          <Link href="/profile" className="btn-game font-heading px-6 py-3">
+            View profile
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="flex-1 flex flex-col items-center gap-6 px-4 py-10">
+      <div className="text-center">
+        <h1 className="font-heading text-3xl font-extrabold text-[var(--xp-gold)]">
+          Today&apos;s Diary Card
+        </h1>
+        <p className="mt-2 text-[var(--ink-dim)]">
+          {alreadyToday
+            ? "Already logged today — you can update it below."
+            : `Log today to earn ${XP_PER_DIARY} XP and keep your streak.`}
+        </p>
+      </div>
+
+      <div className="panel w-full max-w-md p-6">
+        <div className="text-sm text-[var(--ink-dim)]">How was today overall?</div>
+        <div className="mt-3 flex justify-between gap-2">
+          {MOODS.map((m) => (
+            <button
+              key={m.value}
+              onClick={() => setMood(m.value)}
+              aria-label={m.label}
+              className={`flex-1 rounded-2xl border py-3 transition-all ${
+                mood === m.value
+                  ? "border-[var(--xp-gold)] bg-[rgba(255,200,87,0.15)] scale-105"
+                  : "border-white/10 hover:border-white/30"
+              }`}
+            >
+              <div className="text-2xl">{m.emoji}</div>
+              <div className="text-xs mt-1 text-[var(--ink-dim)]">{m.label}</div>
+            </button>
+          ))}
+        </div>
+
+        <label
+          className="block mt-6 text-sm text-[var(--ink-dim)]"
+          htmlFor="skills"
+        >
+          Which skills did you use today?
+        </label>
+        <input
+          id="skills"
+          value={skillsUsed}
+          onChange={(e) => setSkillsUsed(e.target.value)}
+          placeholder="e.g. TIPP, paced breathing"
+          className="mt-2 w-full rounded-2xl bg-black/30 border border-white/10 px-4 py-3 outline-none focus:border-[var(--xp-gold)] transition-colors"
+        />
+
+        <label className="block mt-5 text-sm text-[var(--ink-dim)]" htmlFor="note">
+          Anything worth noting? (optional)
+        </label>
+        <textarea
+          id="note"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          rows={4}
+          placeholder="Only you can see this."
+          className="mt-2 w-full rounded-2xl bg-black/30 border border-white/10 px-4 py-3 outline-none focus:border-[var(--xp-gold)] transition-colors resize-y"
+        />
+
+        <button
+          onClick={() => setSaved(saveDiary({ mood, skillsUsed, note }))}
+          className="btn-primary font-heading w-full mt-6 py-4"
+        >
+          Save today&apos;s card
+        </button>
+      </div>
+
+      <Link href="/" className="btn-game font-heading px-6 py-3">
+        ← Back to Quest
+      </Link>
+
+      <a
+        href="/crisis"
+        className="text-sm text-[var(--crisis-red)] underline underline-offset-4"
+      >
+        Need help right now? Tap here.
+      </a>
+    </main>
+  );
+}

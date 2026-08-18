@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getModule } from "@/lib/curriculum";
+import LockGate from "@/components/LockGate";
+import Quiz from "@/components/Quiz";
 
 export default async function ChapterPage(
   props: PageProps<"/skills/[moduleId]/[chapterId]">,
@@ -11,22 +13,22 @@ export default async function ChapterPage(
   if (!mod || !chapter) notFound();
 
   return (
-    <main className="flex-1 flex flex-col items-center justify-center gap-6 px-4 py-10 text-center">
-      <div>
-        <div className="font-heading text-sm text-[var(--xp-gold)] mb-2">{mod.title}</div>
+    <main className="flex-1 flex flex-col items-center gap-6 px-4 py-10">
+      <div className="text-center">
+        <div className="font-heading text-sm mb-2" style={{ color: mod.color }}>
+          {mod.title}
+        </div>
         <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[var(--ink)]">
           {chapter.title}
         </h1>
-        <p className="mt-2 text-lg text-[var(--ink-dim)] max-w-md mx-auto">{chapter.blurb}</p>
-      </div>
-
-      <div className="panel w-full max-w-md p-8">
-        <p className="text-[var(--ink-dim)]">
-          Skill cards for this chapter aren&apos;t written yet — this is where each
-          individual skill (with its explanation, examples, and practice quest)
-          will live once the content pass happens.
+        <p className="mt-2 text-lg text-[var(--ink-dim)] max-w-md mx-auto">
+          {chapter.blurb}
         </p>
       </div>
+
+      <LockGate moduleId={mod.id} moduleTitle={mod.title}>
+        <Quiz questions={chapter.questions} accent={mod.color} />
+      </LockGate>
 
       <div className="flex gap-3">
         <Link href={`/skills/${mod.id}`} className="btn-game font-heading px-5 py-3">
@@ -36,6 +38,13 @@ export default async function ChapterPage(
           Quest Home
         </Link>
       </div>
+
+      <a
+        href="/crisis"
+        className="text-sm text-[var(--crisis-red)] underline underline-offset-4"
+      >
+        Need help right now? Tap here.
+      </a>
     </main>
   );
 }
